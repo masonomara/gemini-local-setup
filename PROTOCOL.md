@@ -12,9 +12,9 @@ Do the setup once per project, then run the eight stages in order. Every file yo
 | 2. Research | `/research-goal`, `-code`, `-market`, `-system`, `-bug`; `/research-merge` to combine | NN-topic-research.md | Opus · high (bugs: xhigh) | Your notes resolved |
 | 3. Scope | `/scope` | NN-scope.md | Opus · medium | Phases ticked, release line agreed |
 | 4. Plan | `/plan`, then `/notes` until clean | NN-feature-plan.md | Opus · high | No NOTE: left |
-| 5. Build | `/build`, then `/diff-review` | code, ticked plan, NN-feature-review.md | Opus · medium (small phases: Sonnet) | Boxes ticked, checks pass |
+| 5. Build | `/build`, then `/diff-review`; or `/delegate` per task card (local model) | code, ticked plan, NN-feature-review.md | Opus · medium (small phases: Sonnet) | Boxes ticked, checks pass |
 | 6. Refine | `/refine` | a diff with no behavior change | Opus · medium | Tests pass |
-| 7. Review | `/fix` | ticked review file | Sonnet or Opus · medium | Every fix ticked |
+| 7. Review | `/fix`; or `/delegate` per task card (local model) | ticked review file | Sonnet or Opus · medium | Every fix ticked |
 | 8. Launch | `/security`, `/fix`, `/launch` | NN-launch-X-Y-Z.md | Opus · high for `/security`, medium after | Your items confirmed |
 
 At every stage: start a fresh session, end with a commit, and leave no question open.
@@ -52,13 +52,24 @@ About 15 minutes, all copy and paste.
 - [ ] **Create the folders.** In the repo root: `mkdir -p docs/templates docs/screenshots .claude/commands`
 - [ ] **Add CLAUDE.md.** Paste the CLAUDE.md block below into `CLAUDE.md` at the repo root. Claude reads it every session.
 - [ ] **Add the docs README.** Paste its block into `docs/README.md`.
-- [ ] **Add the goal template.** Paste its block into `docs/templates/goal-template.md`.
+- [ ] **Add the templates.** Paste the goal template block into `docs/templates/goal-template.md` and the task card block into `docs/templates/task-card.md`.
 - [ ] **Add the commands.** Paste each command block into the file its heading names, inside `.claude/commands/`. Or paste the whole section into Claude Code with `Create each file below exactly as written, at the path in its heading.`
-- [ ] **Add a check hook.** Paste into Claude Code: `Add a Stop hook to .claude/settings.json that runs this project's typecheck and lint once each time you finish responding. If either fails, block the stop and send the errors back to you so you fix them before handing back to me. Use stop_hook_active so it can't loop forever.` To confirm it fires, ask Claude to introduce one type error and then stop. The check runs once per response, so a 30-file change pays for one check, not 30.
-- [ ] **Confirm the commands load.** In a new session, type `/`. All 18 commands should appear.
+- [ ] **Add a check hook.** Paste into Claude Code: `Add a Stop hook to .claude/settings.json that runs whichever of this project's typecheck, lint and test scripts exist once each time you finish responding. If any fails, block the stop and send the errors back to you so you fix them before handing back to me. Use stop_hook_active so it can't loop forever.` To confirm it fires, ask Claude to introduce one type error and then stop. The check runs once per response, so a 30-file change pays for one check, not 30.
+- [ ] **Add the pre-commit gate.** `mkdir -p scripts`, paste its block into `scripts/pre-commit.sh`, run `chmod +x scripts/pre-commit.sh && ln -sf ../../scripts/pre-commit.sh .git/hooks/pre-commit`, then edit the script's checks to the scripts this project has. It runs them on exactly what is staged and refuses the commit if any fails.
+- [ ] **Confirm the commands load.** In a new session, type `/`. All 19 commands should appear (20 if you also added `discuss.md`).
 - [ ] **Commit.** `git add -A && git commit -m "Set up Claude workflow"`
 
 If a command or hook misbehaves, ask Claude Code how your version does it; these features change between releases.
+
+## Machine setup (once per Mac)
+
+Separate from the per-project setup. Personal Mac only for now; the work Mac version waits on the Gemini decision. `/delegate` needs all of it.
+
+- [ ] **oMLX** with only the 35B loaded, at a 131k context window.
+- [ ] **OpenCode 2.4.4**, from the v2 install script.
+- [ ] **The Do rules** in `~/.config/opencode/AGENTS.md`.
+- [ ] **Card and log folders:** `mkdir -p ~/do-cards ~/do-logs`
+- [ ] **The sysctl line.** It doesn't survive a reboot; rerun it after each one.
 
 ## Every project, stage by stage
 
@@ -112,7 +123,7 @@ Once per feature in the scope file, in build order.
 ### Stage 5: Build
 
 1. Run `/build docs/NN-<feature>-plan.md`, adding `phase 2` to build one phase at a time.
-2. When Claude finishes a response, the hook runs typecheck and lint and sends any errors back for Claude to fix. Claude ticks tasks as they pass and commits after each phase.
+2. When Claude finishes a response, the hook runs the typecheck, lint and tests that exist and sends any errors back for Claude to fix. Claude ticks tasks as they pass and commits after each phase.
 3. If it stops with a summary while tasks remain, paste: `Continue with the open items in the plan. If one is blocked, say what blocks it.` After two nudges on one task, find the blocker yourself.
 4. Approve any CLAUDE.md line Claude proposes after a repeated mistake, if it's right.
 5. With every box ticked, run `/diff-review <feature>` in a fresh session. Claude writes its findings to a new `NN-<feature>-review.md` and fixes nothing.
@@ -154,6 +165,7 @@ Use the smallest path that still puts a gate before code changes.
 | Bug with a known symptom | 1. Branch. 2. Run `/research-bug <symptom>` at effort high. 3. Delete any bug you doubt. 4. Run `/fix docs/NN-<bug>-research.md`; Claude writes a failing test before each fix. 5. Merge. |
 | Independent features in the scope file | 1. Confirm they share no files or dependencies. 2. Ask Claude: `Create a git worktree and branch for each of <feature-a> and <feature-b>.` 3. Open a session in each worktree. 4. Run stages 4–7 in each. 5. Merge one at a time, running the tests after each. |
 | New feature on a live project | Run `/scope` to write a new scope file with the feature, then stages 4–7. |
+| A task card-sized job (personal Mac) | 1. Worktree. 2. `/delegate <task>`. 3. Read Claude's report, and do any device check. 4. Merge. |
 
 ## When something goes wrong
 
@@ -170,6 +182,9 @@ Use the smallest path that still puts a gate before code changes.
 | A phase broke something | `git revert` its commit, add a `NOTE:` to the plan saying what broke, and rerun `/build` for that phase. |
 | A doc got the wrong number | Rename it to the next unused number before anything refers to it. |
 | You lost your place | Run `ls docs`: the highest number is the last stage you started. `git log --oneline` shows the last commit within it. |
+| A correct fix doesn't change the bug | Check what's deployed (migrations, server functions, config) before writing another fix. |
+| The gate refuses a commit | Read the error it prints, and send it back to the local model as one instruction. |
+| The local model builds a test harness | The card is missing the "no test setup" note; fix the card, not the code. |
 
 ## Copy-paste: CLAUDE.md
 
@@ -188,9 +203,15 @@ Paste into `CLAUDE.md` at the repo root. Beyond scope and verification, it makes
 ## Verification
 When you change code that can be run, built, or type-checked, run a real check that exercises the change before you report it done: the project's tests, the type-checker, the build, or the changed command itself. A syntax-only check, or a check command that failed to start, doesn't count. If the only thing missing is the project's declared dependencies, install them with the project's own package manager and lockfile. Never use sudo or the system package manager. If no real check can run, say which one you didn't run and why, instead of reporting the change as done.
 
+A change to native code (Objective-C, Swift, Kotlin) isn't checked until the native build compiles.
+
 ## Tests
-- When fixing a bug, first write a test that fails because of the bug, then fix the code until it passes.
+- When fixing a bug, first write a test that fails because of the bug, then fix the code until it passes. If no test setup exists for that code, say so. Move the logic into a tested package if that's natural; otherwise use the typecheck and the named screen as the check. Don't build a test harness unless asked.
 - Never delete, skip, or weaken a test to make it pass. If a test looks wrong, say so and leave it alone.
+
+## Debugging
+- If a bug depends on stored or server data, get the device or server error before diagnosing. Code alone can't show it.
+- If a correct code fix doesn't change the symptom, check what's deployed (migrations, server functions, config) before writing another fix.
 
 ## Docs
 - Planning docs live in docs/, as described in docs/README.md.
@@ -261,6 +282,7 @@ Planning docs for this project, numbered in the order they were written. Read th
 | `/security` | Audits the codebase for security issues | `NN-security-review.md` |
 | `/launch <version>` | Lists every step to launch, and does Claude's share | `NN-launch-<version>.md` |
 | `/concise <file>` | Cuts needless words from a doc | edits that file |
+| `/delegate <task>` | Writes a task card, hands it to the local model, reviews the result | `~/do-cards/<id>.md`, code via the local model |
 ```
 
 ## Copy-paste: docs/templates/goal-template.md
@@ -407,6 +429,43 @@ Anything undecided or unknown. Add to this list instead of guessing; each item s
 > _- [ ] Can a staff member belong to two locations? Blocks: User Roles, schema._
 ```
 
+## Copy-paste: docs/templates/task-card.md
+
+The card format `/plan` and `/delegate` both use.
+
+```markdown
+## Task <plan file> · <phase or item>
+- Goal: <one sentence; for a bug, the confirmed root cause>
+- Files: <paths, at most 3>
+- Steps: <numbered, concrete>
+- Check: <exact command, or the screen to open>
+- Done when: <observable result>
+- Out of scope: <what not to touch; always "Don't push">
+```
+
+## Copy-paste: scripts/pre-commit.sh
+
+Edit the lines marked `EDIT PER PROJECT`.
+
+```sh
+#!/bin/sh
+# Checks exactly what is staged. Install: ln -sf ../../scripts/pre-commit.sh .git/hooks/pre-commit
+before=$(git rev-parse -q --verify refs/stash)
+git stash push --keep-index --include-untracked -q -m pre-commit-check
+after=$(git rev-parse -q --verify refs/stash)
+run() {
+  # EDIT PER PROJECT: only scripts that exist in package.json
+  pnpm -s typecheck || return 1
+  pnpm -s test || return 1
+  # EDIT PER PROJECT: compile native code when native files change, e.g.
+  # git diff --cached --name-only | grep -q '^apps/mobile/ios/' && xcodebuild ... build || true
+}
+run; status=$?
+[ "$before" != "$after" ] && git stash pop -q
+[ $status -ne 0 ] && echo "pre-commit: checks failed on the staged files; commit refused." >&2
+exit $status
+```
+
 ## Copy-paste: slash commands
 
 One file per command in `.claude/commands/`. Text after the command replaces `$ARGUMENTS`. File names follow the CLAUDE.md naming rule, so no command hard-codes a number.
@@ -511,6 +570,8 @@ Symptom: $ARGUMENTS
 
 Find out why. Trace the flow responsible end to end, including every code path that can produce this behavior, retries, and concurrent paths. Look for every cause, not just the first.
 
+Before blaming code, check deployed state: are all migrations applied to the target environment (supabase migration list --remote), and does the server return the fields the code expects?
+
 You're done when every path that can produce the symptom has been traced. Write a new research doc in docs/ with a short name for the bug as its topic. List each confirmed bug as a numbered item with file:line, the sequence of events that triggers it, and a proposed fix. Then list suspected issues you couldn't confirm, marked unconfirmed. Don't change code.
 ```
 
@@ -571,7 +632,7 @@ Feature: $ARGUMENTS
 
 Read docs/01-goal.md and the latest scope doc first. Then read the source files involved, including ones this request doesn't name: callers, tests, schema, config. Base every step on code you've read, and cite file paths.
 
-Write a new plan doc in docs/ with the feature as its topic. Include: the approach and why, alternatives you rejected, files to change, code snippets for the non-obvious parts, how we'll verify it (copy the relevant Success State checks from 01-goal.md, plus tests and commands), and risks. If the feature has UI, follow Experience Principles in 01-goal.md. End with a checklist of phases and tasks. Don't implement yet.
+Write a new plan doc in docs/ with the feature as its topic. Include: the approach and why, alternatives you rejected, files to change, code snippets for the non-obvious parts, how we'll verify it (copy the relevant Success State checks from 01-goal.md, plus tests and commands), and risks. If the feature has UI, follow Experience Principles in 01-goal.md. End with a checklist of phases, and each task as a task card in the format of docs/templates/task-card.md, touching at most 3 files, so any task can be handed to /delegate. Don't implement yet.
 ```
 
 ### notes.md
@@ -624,7 +685,9 @@ description: Fix every item listed in a review or research doc
 ---
 Fix the items listed in $ARGUMENTS. Screenshots for visual items are in docs/screenshots/.
 
-First turn the list into a checklist: under each item, add the files it touches and the check that proves it (a test, the typecheck, or the affected screen). Then fix them in order. For each bug, write a failing test first. After each item, run its check, tick it, and commit. If an item conflicts with 01-goal.md or with another item, add a question under it and carry on with the rest.
+First turn the list into a checklist: under each item, add the files it touches and the check that proves it (a test, the typecheck, or the affected screen). Then fix them in order. For each bug, write a failing test first where a test setup exists (see CLAUDE.md, Tests). After each item, run its check, tick it, and commit. If an item conflicts with 01-goal.md or with another item, add a question under it and carry on with the rest.
+
+Fix one item per session when items touch different areas.
 ```
 
 ### security.md
@@ -647,6 +710,8 @@ description: List every step to launch a version, and do Claude's share
 Version: $ARGUMENTS
 
 Read docs/01-goal.md and the latest scope doc. Write a new launch doc in docs/ for this version: everything between now and public launch, in order. Split it into what you can do here, and then do those, and what only I can do: accounts, payments, secrets, DNS, app store submissions, legal. For each of my items, give exact steps: where to go, what to click, what to paste, and how to confirm it worked. Mark anything that blocks later steps.
+
+As part of what you can do here, confirm every migration is applied to production and every server function and worker is deployed. List any gap as a blocking item.
 ```
 
 ### concise.md
@@ -656,4 +721,20 @@ Read docs/01-goal.md and the latest scope doc. Write a new launch doc in docs/ f
 description: Cut needless words from a doc
 ---
 Edit $ARGUMENTS for concision. Cut words that carry nothing, and keep every fact, file path, and decision. Use the active voice, positive statements, and specific nouns and verbs. Keep the original voice: no flourishes, no breezy tone. Delete sections that repeat others.
+```
+
+### delegate.md
+
+```markdown
+---
+description: Write a task card, hand it to the local model in the background, then review the result
+---
+Task: $ARGUMENTS
+
+Read the task and the code it touches. Write a task card to ~/do-cards/<short-id>.md using docs/templates/task-card.md. Put "Don't push" under Out of scope. If the cause may depend on stored or deployed state, name the evidence that would confirm it before any edit.
+
+Then run in the background:
+opencode run --model omlx/qwen35-think --auto "Do the task in ~/do-cards/<short-id>.md." > ~/do-logs/<short-id>.log 2>&1
+
+When it finishes, review the new commits and diff against the card, and read the log. Report the commit, files changed, whether it matches the card, and any blocker. Don't edit code yourself.
 ```
