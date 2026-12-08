@@ -1,7 +1,7 @@
 <!-- Pack: 01-goal.md. Save the reply over it: pbpaste > docs/01-goal.md -->
 I wrote 01-goal.md, attached, for a new project. There's no code yet. Audit it before we research or plan.
 
-Compare it against goal-template.md from your knowledge files and judge each section by one test: could you write an implementation plan from it without guessing? Flag:
+Compare it against goal-template.md from the skill's reference files and judge each section by one test: could you write an implementation plan from it without guessing? Flag:
 - core sections that are missing or thin
 - success checks that aren't observable ("works well", "feels fast")
 - flows that don't end in a concrete change to data or UI

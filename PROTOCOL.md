@@ -2,7 +2,7 @@
 
 Dec 8, 2026 · @Mason O'Mara
 
-Gemini (Neon, in the Gemini web app, through the Build Planner Gem) does all planning, research, diagnosis and review. A local Qwen 35B in OpenCode carries out task cards. Nothing uses Claude or Anthropic services.
+Gemini (Neon, in the Gemini web app, through the `build-planner` skill) does all planning, research, diagnosis and review. A local Qwen 35B in OpenCode carries out task cards. Nothing uses Claude or Anthropic services.
 
 Set up the Mac once and each project once, then run the eight stages in order. The files in this repo are the source of truth: copy them, don't retype them. The kit's clone lives at `~/Documents/gemini-local-setup`.
 
@@ -11,7 +11,7 @@ Set up the Mac once and each project once, then run the eight stages in order. T
 Gemini can't read the repo, run commands or save files, so you carry context in and docs out. Every stage is the same loop:
 
 1. **Pack:** `pack.sh <name> <files or folders>` writes one Markdown file to the Desktop. It holds the repo's file tree, `AGENTS.md`, the docs index, the task-card template and the files you named.
-2. **Ask:** start a new chat in the Gem, upload the pack, and paste the stage's prompt from `gemini/prompts/`. Each prompt's first line says what to pack. If Gemini asks for more files, run `pack.sh` again with them.
+2. **Ask:** start a new chat with Neon, type `/build-planner` and pick the skill, upload the pack, and paste the stage's prompt from `gemini/prompts/`. Each prompt's first line says what to pack. If Gemini asks for more files, run `pack.sh` again with them.
 3. **Save:** copy Gemini's reply, then `save-doc.sh <topic>-<type>` writes it to the next numbered doc. Add your `NOTE:` lines, and for `notes`, pack the doc and ask again. Commit the docs yourself.
 4. **Do,** for plans and fix lists:
    1. `cards.sh docs/NN-x-plan.md` splits the cards out to `~/do-cards/`.
@@ -35,7 +35,7 @@ Stages 4–7 repeat for each feature above the release line.
 
 ## Sessions
 
-**One new chat in the Build Planner Gem for each stage prompt.** Each prompt works from the pack you upload, so old chat adds noise. Stay in the same chat only to follow up on what that chat just made: the second pack `plan` asks for, `notes` and `concise` on its doc, or errors you paste back. A review needs a chat that didn't write the plan.
+**One new chat for each stage prompt, with Neon and `/build-planner`.** Each prompt works from the pack you upload, so old chat adds noise. Stay in the same chat only to follow up on what that chat just made: the second pack `plan` asks for, `notes` and `concise` on its doc, or errors you paste back. A review needs a chat that didn't write the plan.
 
 **Commits.** The local model commits code once its card's Check passes and the gate accepts it. You commit docs: `git add docs && git commit -m "<file name>"`.
 
@@ -82,12 +82,18 @@ docs/
    ```
 
    Then check it: `opencode run --model omlx/qwen35-fast "Reply with only the word ready."`
-4. **The Gem.** At gemini.google.com, go to **Explore Gems → New Gem**:
-   1. Name it "Build Planner".
-   2. Paste `gemini/GEM.md` as its instructions.
-   3. Under Knowledge, add `docs/README.md`, `docs/templates/goal-template.md` and `docs/templates/task-card.md`. Knowledge files don't update themselves, so re-upload them when the kit changes.
-   4. Pick Neon.
-   5. Check for the line saying your Vydia chats aren't used to improve Google's models.
+4. **The skill.** Gemini replaced Gems with skills. Build the upload folder, then upload it:
+
+   ```bash
+   skill.sh
+   ```
+
+   That writes `~/Desktop/build-planner/` with `SKILL.md` and three reference files: the docs rules (`docs-readme.md`) and both templates. Then, at gemini.google.com:
+   1. Open **Settings → Skills** (or **Customize → Skills**), click **Create → Upload**, and pick the `build-planner` folder. The folder name must match the skill name.
+   2. Review it, click **Create**, and check that it shows as active.
+   3. In a new chat, pick Neon in the model menu and check for the line saying your Vydia chats aren't used to improve Google's models.
+
+   To update the skill after a kit change, run `skill.sh` again, then **Skill actions → Replace skill** with the new folder. Uploading only works in the web and Mac apps.
 
 ## Project setup (once per work project)
 
@@ -128,16 +134,16 @@ docs/
       ```
    3. Run `do.sh ~/do-cards/smoke.md`.
    4. Confirm the output says `RESULT: DONE` and `git log --oneline -1` shows a commit starting `smoke:`.
-   5. Run `review-pack.sh ~/do-cards/smoke.md HEAD~1`, upload `~/Desktop/review-smoke.md` to the Gem with `review.md`, and expect "Matches the card".
+   5. Run `review-pack.sh ~/do-cards/smoke.md HEAD~1`, upload `~/Desktop/review-smoke.md` in a new `/build-planner` chat with `review.md`, and expect "Matches the card".
    6. Delete the branch: `git checkout - && git branch -D smoke`.
 
 ## Updating a project set up with an older kit
 
-Pull `~/Documents/gemini-local-setup`. The prompts, Gem, scripts and card rules update for every project at once. You only need to re-upload the Gem's knowledge files, and re-copy `opencode/AGENTS.md` if it changed. For the committed files, run `diff -rq ~/Documents/gemini-local-setup/docs docs`, `diff ~/Documents/gemini-local-setup/AGENTS.md AGENTS.md` and `diff -r ~/Documents/gemini-local-setup/scripts scripts`. Copy over anything the project hasn't customized, and commit.
+Pull `~/Documents/gemini-local-setup`. The prompts, scripts and card rules update for every project at once. You only need to run `skill.sh` and replace the skill, and re-copy `opencode/AGENTS.md` if it changed. For the committed files, run `diff -rq ~/Documents/gemini-local-setup/docs docs`, `diff ~/Documents/gemini-local-setup/AGENTS.md AGENTS.md` and `diff -r ~/Documents/gemini-local-setup/scripts scripts`. Copy over anything the project hasn't customized, and commit.
 
 ## The stages
 
-All of these run in a new chat in the Build Planner Gem, with Neon.
+All of these run in a new chat with Neon, starting with `/build-planner`.
 
 | Stage | You pack | Prompt (`gemini/prompts/`) | Then |
 | --- | --- | --- | --- |
@@ -173,7 +179,7 @@ Use the smallest path that still puts a review before code merges.
 
 | Situation | Steps |
 | --- | --- |
-| Small change (one or two files) | 1. Branch. 2. Pack the files, describe the change in the Gem, and ask for task cards. 3. Save them to a temporary file, then `cards.sh` and `do.sh`. 4. `review-pack.sh` and `review`. 5. Merge. |
+| Small change (one or two files) | 1. Branch. 2. Pack the files, describe the change in a `/build-planner` chat, and ask for task cards. 3. Save them to a temporary file, then `cards.sh` and `do.sh`. 4. `review-pack.sh` and `review`. 5. Merge. |
 | Bug with a known symptom | 1. Branch. 2. `research-bug`. 3. Delete any bug you doubt. 4. `fix` on the research doc in a new chat, then `cards.sh` and `do.sh`. 5. Merge. |
 | One card-sized job | 1. Worktree. 2. Write the card into `~/do-cards/` from `docs/templates/task-card.md`. 3. `do.sh` it. 4. `review-pack.sh` and `review`. 5. Merge. |
 | Independent features in the scope doc | 1. Confirm they share no files or dependencies. 2. Make a worktree and branch for each. 3. Run stages 4–7 in each, one `do.sh` at a time: there's one local model. 4. Merge one at a time, running the tests after each. |
@@ -187,7 +193,7 @@ Use the smallest path that still puts a review before code merges.
 | Gemini says it saved or ran something | It can't. Save the reply yourself with `save-doc.sh` |
 | `cards.sh` finds no cards | The plan doesn't use `## Task` headings. Ask Gemini to reformat them as its instructions say |
 | Every card is BLOCKED by a typecheck in other files | The plan isn't expand-then-contract. Ask for re-ordered cards |
-| The Gem forgets the rules | Check that you're in the Build Planner Gem, not a plain chat, and re-upload the knowledge files after kit changes |
+| Gemini forgets the rules | Check that the chat started with `/build-planner` and that the skill is active on the Skills page. After kit changes, run `skill.sh` and replace the skill |
 | `do.sh` says DONE but the diff doesn't match the card | DONE means the Check passed and the commit went in. Upload `review-pack.sh` with `review`, and `git revert` the card's commit if it's wrong |
 | Research reads like it came from memory | Rerun it with `Use web search and link every source.` Check that the sources are recent |
 | The UI looks generic | Name the exact patterns to avoid in the plan prompt, and add each new default to the list |
