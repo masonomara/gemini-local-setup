@@ -67,7 +67,7 @@ Separate from the per-project setup. Personal Mac only for now; the work Mac ver
 
 - [ ] **oMLX** with only the 35B loaded, at a 131k context window.
 - [ ] **OpenCode 2.4.4**, from the v2 install script.
-- [ ] **The Do rules** in `~/.config/opencode/AGENTS.md`.
+- [ ] **The Do rules.** Paste its block below into `~/.config/opencode/AGENTS.md`. OpenCode reads it every run.
 - [ ] **Card and log folders:** `mkdir -p ~/do-cards ~/do-logs`
 - [ ] **The sysctl line.** It doesn't survive a reboot; rerun it after each one.
 
@@ -464,6 +464,18 @@ run; status=$?
 [ "$before" != "$after" ] && git stash pop -q
 [ $status -ne 0 ] && echo "pre-commit: checks failed on the staged files; commit refused." >&2
 exit $status
+```
+
+## Copy-paste: ~/.config/opencode/AGENTS.md
+
+Machine setup, not per project. The rules the local model follows on every task card.
+
+```markdown
+## Doing a task
+- Do only the task you were given. If it needs a change outside its listed files, stop and say so.
+- Never create or edit docs other than ticking the task's box.
+- If there is no test setup for the code you're changing, say so, skip test-first, and use the typecheck and the named screen as the check. Don't build a test harness.
+- When the check passes, commit and stop.
 ```
 
 ## Copy-paste: slash commands
