@@ -66,10 +66,10 @@ If a command or hook misbehaves, ask Claude Code how your version does it; these
 Separate from the per-project setup. Personal Mac only for now; the work Mac version waits on the Gemini decision. `/delegate` needs all of it.
 
 - [ ] **oMLX** with only the 35B loaded, at a 131k context window.
-- [ ] **OpenCode 2.4.4**, from the v2 install script.
+- [ ] **OpenCode 2.4.4**, from the v2 install script: `curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.4.4`. Don't use Homebrew; it installs 1.x, which has a different config format.
 - [ ] **The Do rules.** Paste its block below into `~/.config/opencode/AGENTS.md`. OpenCode reads it every run.
 - [ ] **Card and log folders:** `mkdir -p ~/do-cards ~/do-logs`
-- [ ] **The sysctl line.** It doesn't survive a reboot; rerun it after each one.
+- [ ] **The sysctl line:** `sudo sysctl iogpu.wired_limit_mb=28672`. This is for a 32 GB Mac: it lets the GPU use 28 GB and leaves macOS about 4 GB. It resets on reboot, so rerun it after each one.
 
 ## Every project, stage by stage
 
@@ -138,7 +138,7 @@ Once per feature in the scope file, in build order.
 
 1. Use the app as a user would. Add each problem as a numbered item under the "My review" heading in `NN-<feature>-review.md`.
 2. Save screenshots of visual problems in `docs/screenshots/<feature>/` and name each in its item.
-3. Run `/fix docs/NN-<feature>-review.md`. Claude turns the list into a checklist, writes a failing test before each bug fix, then fixes, checks, ticks, and commits each item.
+3. Run `/fix docs/NN-<feature>-review.md`. Claude turns the list into a checklist, writes a failing test before each bug fix where a test setup exists, then fixes, checks, ticks, and commits each item.
 4. Answer the questions it left under conflicting items, then run `/fix` again.
 5. With every box ticked, re-test the screens yourself.
 6. Commit and merge: `git add docs && git commit -m "NN-<feature>-review" && git checkout main && git merge <feature>`
@@ -162,7 +162,7 @@ Use the smallest path that still puts a gate before code changes.
 | Situation | Steps |
 | --- | --- |
 | Small change (one or two files, under an hour) | 1. Branch. 2. Switch Claude Code to plan mode and describe the change. 3. Correct its plan in chat. 4. Approve, let it build, check the result. 5. Merge. |
-| Bug with a known symptom | 1. Branch. 2. Run `/research-bug <symptom>` at effort high. 3. Delete any bug you doubt. 4. Run `/fix docs/NN-<bug>-research.md`; Claude writes a failing test before each fix. 5. Merge. |
+| Bug with a known symptom | 1. Branch. 2. Run `/research-bug <symptom>` at effort high. 3. Delete any bug you doubt. 4. Run `/fix docs/NN-<bug>-research.md`; Claude writes a failing test before each fix where a test setup exists. 5. Merge. |
 | Independent features in the scope file | 1. Confirm they share no files or dependencies. 2. Ask Claude: `Create a git worktree and branch for each of <feature-a> and <feature-b>.` 3. Open a session in each worktree. 4. Run stages 4–7 in each. 5. Merge one at a time, running the tests after each. |
 | New feature on a live project | Run `/scope` to write a new scope file with the feature, then stages 4–7. |
 | A task card-sized job (personal Mac) | 1. Worktree. 2. `/delegate <task>`. 3. Read Claude's report, and do any device check. 4. Merge. |
@@ -458,7 +458,9 @@ run() {
   pnpm -s typecheck || return 1
   pnpm -s test || return 1
   # EDIT PER PROJECT: compile native code when native files change, e.g.
-  # git diff --cached --name-only | grep -q '^apps/mobile/ios/' && xcodebuild ... build || true
+  # if git diff --cached --name-only | grep -q '^apps/mobile/ios/'; then
+  #   xcodebuild ... build > /dev/null 2>&1 || return 1
+  # fi
 }
 run; status=$?
 [ "$before" != "$after" ] && git stash pop -q

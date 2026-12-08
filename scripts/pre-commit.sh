@@ -8,7 +8,9 @@ run() {
   pnpm -s typecheck || return 1
   pnpm -s test || return 1
   # EDIT PER PROJECT: compile native code when native files change, e.g.
-  # git diff --cached --name-only | grep -q '^apps/mobile/ios/' && xcodebuild ... build || true
+  # if git diff --cached --name-only | grep -q '^apps/mobile/ios/'; then
+  #   xcodebuild ... build > /dev/null 2>&1 || return 1
+  # fi
 }
 run; status=$?
 [ "$before" != "$after" ] && git stash pop -q
