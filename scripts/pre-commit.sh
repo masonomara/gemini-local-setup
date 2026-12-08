@@ -19,7 +19,9 @@ js() {
 run() {
   js typecheck || return 1
   js test || return 1
-  # EDIT PER PROJECT: add checks outside package.json here, e.g.
+  # EDIT PER PROJECT: every do.sh card commits once, so this runs once per card. If the full
+  # test suite is slow, replace `js test` with the affected package's tests.
+  # Add checks outside package.json here, e.g.
   # python3 -m unittest discover -s measure/tests || return 1
   # if git diff --cached --name-only | grep -q '^apps/mobile/ios/'; then
   #   xcodebuild ... build > /dev/null 2>&1 || return 1

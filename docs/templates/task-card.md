@@ -1,4 +1,4 @@
-## Task <plan file> · <phase or item>
+## Task <plan file> · <n>. <name>
 - Goal: <one sentence; for a bug, the confirmed root cause>
 - Files: <paths, at most 3>
 - Steps: <numbered, concrete>

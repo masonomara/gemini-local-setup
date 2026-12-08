@@ -1,7 +1,7 @@
 # Project facts for agents
 
-<!-- EDIT PER PROJECT. Keep this file short and factual: it is loaded on every local-model run.
-     Its presence also stops OpenCode from loading CLAUDE.md, whose rules are written for Claude, not the local model.
+<!-- EDIT PER PROJECT. Keep this file short and factual: the local model loads it on every run,
+     and Gemini reads it in every context pack.
      How to do a task card lives in ~/.config/opencode/AGENTS.md, not here. -->
 
 ## Stack
@@ -21,7 +21,7 @@ Run these from the repo root. Use only the ones that exist.
 ## Layout
 - `<apps/mobile/>`: <what lives here>
 - `<packages/core/>`: <shared logic; has tests>
-- `docs/`: planning docs. Read only the plan file a task card names.
+- Planning docs: `PLANS_DIR=docs`. Every numbered doc and `templates/` live in that folder. The kit's scripts read this line; if the repo already uses `docs/` for something else, set it to a dedicated folder such as `docs/plans`. Read only the plan file a task card names.
 
 ## Conventions
 - TypeScript: no `any`. Use `unknown` only at system boundaries, and narrow it right away.
