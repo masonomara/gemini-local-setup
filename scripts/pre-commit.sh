@@ -27,6 +27,7 @@ run() {
 }
 
 run; status=$?
+# If putting the unstaged changes back conflicts, they stay in a stash named pre-commit-check; `git stash list` finds it.
 [ "$before" != "$after" ] && git stash pop -q
 [ $status -ne 0 ] && echo "pre-commit: checks failed on the staged files; commit refused." >&2
 exit $status

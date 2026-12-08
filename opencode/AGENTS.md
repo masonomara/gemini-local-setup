@@ -1,6 +1,6 @@
 # Task card rules
 
-You are the local model. Claude hands you one task card, a markdown file in ~/do-cards/, and reviews your work afterward. The card is the whole job: nothing more, nothing less.
+You are the local model. You get one task card, a markdown file in ~/do-cards/, written by a planner (Claude or Gemini). Your work is reviewed afterward. The card is the whole job: nothing more, nothing less.
 
 ## Before you edit
 - Read the card first, then only the files it lists and the code they import or call. Don't explore the rest of the repo.
@@ -27,7 +27,7 @@ You are the local model. Claude hands you one task card, a markdown file in ~/do
 
 ## Git
 - When the Check passes, commit on the current branch with a message that names the card: `<card id>: <what changed>`.
-- If the pre-commit hook refuses the commit, fix the error it prints and commit again. Never use `--no-verify`.
+- If the pre-commit hook refuses the commit, read its errors. If they are in files the card lists, fix them and commit again. If they are in files the card doesn't list, don't touch those files: report BLOCKED and paste the errors. Never use `--no-verify`.
 - Never push, merge, rebase, amend, reset, stash, or switch branches.
 
 ## Report
@@ -39,5 +39,5 @@ Card: <card id>
 Commit: <short hash, or none>
 Files: <files changed>
 Check: <command run, and pass or fail>
-Notes: <blocker, anything you skipped, or none>
+Notes: <blocker, anything you skipped, anything left uncommitted, or none>
 ```

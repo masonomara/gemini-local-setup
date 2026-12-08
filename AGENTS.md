@@ -15,6 +15,8 @@ Run these from the repo root. Use only the ones that exist.
 - Test one file: `<pnpm -s test path/to/file.test.ts>`
 - Test all: `<pnpm -s test>`
 - Native build (only when native files change): `<command, or none>`
+- Package manager: `<pnpm>` (never use another)
+- Check deployed state: `<e.g. supabase migration list --remote, or none>`
 
 ## Layout
 - `<apps/mobile/>`: <what lives here>

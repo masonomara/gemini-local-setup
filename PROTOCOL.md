@@ -69,8 +69,8 @@ About 10 minutes.
 
 - [ ] **Copy the files.** From the project root:
   ```sh
-  git clone --depth 1 https://github.com/masonomara/claude-setup /tmp/claude-setup
-  cp -Rn /tmp/claude-setup/{.claude,docs,scripts,CLAUDE.md,AGENTS.md} .
+  git clone --depth 1 https://github.com/masonomara/claude-setup ~/Documents/claude-setup
+  cp -Rn ~/Documents/claude-setup/{.claude,docs,scripts,CLAUDE.md,AGENTS.md} .
   mkdir -p docs/screenshots
   ```
   `-n` keeps any file the project already has. Merge those by hand.
@@ -85,10 +85,10 @@ If a command or hook misbehaves, ask Claude Code how your version handles it. Th
 
 ## Update a project set up with an older version
 
-Pull your copy of this repo (these commands assume `~/claude-setup`). Then, from the project root, see what differs:
+Pull your copy of this repo (these commands assume `~/Documents/claude-setup`). Then, from the project root, see what differs:
 ```sh
-diff -rq ~/claude-setup/.claude/commands .claude/commands
-diff -q ~/claude-setup/CLAUDE.md CLAUDE.md
+diff -rq ~/Documents/claude-setup/.claude/commands .claude/commands
+diff -q ~/Documents/claude-setup/CLAUDE.md CLAUDE.md
 ls AGENTS.md docs/templates/task-card.md scripts/pre-commit.sh
 ```
 For each file that differs, run `diff` on it. Copy the new version over only if the project's side has nothing you added on purpose; otherwise merge by hand. Copy in any file `ls` says is missing, then do the matching setup steps above.
