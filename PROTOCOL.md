@@ -61,7 +61,7 @@ You need this only for `/delegate`. Personal Mac only: the work Mac waits on the
 - [ ] **OpenCode 2.4.4**, from the v2 install script: `curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.4.4`. Don't use Homebrew; it installs 1.x, which has a different config format.
 - [ ] **The task card rules:** `mkdir -p ~/.config/opencode && cp opencode/AGENTS.md ~/.config/opencode/AGENTS.md` from this repo. OpenCode loads it on every run.
 - [ ] **Card and log folders:** `mkdir -p ~/do-cards ~/do-logs`
-- [ ] **GPU memory:** `sudo sysctl iogpu.wired_limit_mb=28672`. On a 32 GB Mac this gives the GPU 28 GB and leaves macOS about 4 GB. It resets on reboot, so rerun it after each one.
+- [ ] **GPU memory, after every restart.** Before you start oMLX, run `sudo sysctl iogpu.wired_limit_mb=28672`. On a 32 GB Mac this lets the GPU use 28 GB and leaves macOS about 4 GB, which the 35B at 131k context needs. macOS resets it to its default on every restart, and it isn't set to apply automatically, so you run it yourself. To check it, run `sysctl iogpu.wired_limit_mb`, which should print `28672`. `/delegate` runs this check and stops if the value is wrong.
 
 ## Project setup (once per project)
 
@@ -138,7 +138,7 @@ Do this once per feature, in build order.
 
 1. Pick who builds each task:
    - **Claude:** `/build docs/NN-<feature>-plan.md`, or add `phase 2` to build one phase.
-   - **Local model** (a task card of up to 3 files with an exact check, personal Mac only): `/delegate <plan file> · <task>`.
+   - **Local model** (a task card of up to 3 files with an exact check, personal Mac only): `/delegate <plan file> · <task>`. If you've restarted since you last used it, run the GPU memory command from machine setup first.
 2. The hook sends type, lint, and test errors back to Claude until they pass. Claude ticks tasks and commits after each phase. If it stops early, see "When something goes wrong".
 3. Approve any CLAUDE.md line Claude proposes after a repeated mistake, if the line is right.
 4. With every box ticked, run `/diff-review <feature>` in a new session. Claude writes its findings to `NN-<feature>-review.md` and fixes nothing.
@@ -193,6 +193,7 @@ Use the smallest path that still puts a gate before code changes.
 | A doc got the wrong number | Rename it to the next unused number before anything refers to it. |
 | You lost your place | `ls docs` shows the last stage you started (highest number); `git log --oneline` shows the last commit within it. |
 | Every commit is refused right after setup | Run `./scripts/pre-commit.sh` to see which check fails. If it's a check the project doesn't have, edit `EDIT PER PROJECT`. |
+| `/delegate` stops with "GPU memory limit not set", or oMLX fails to load the 35B or runs very slowly | You've restarted since you last set it. Run `sudo sysctl iogpu.wired_limit_mb=28672`, restart oMLX, then rerun `/delegate`. |
 | The local model reports BLOCKED | The card was too big or unclear. Fix the card, or have Claude build that task. |
 | The local model follows Claude's rules, or ignores the card rules | Check that `~/.config/opencode/AGENTS.md` and the project's `AGENTS.md` both exist. Without a project `AGENTS.md`, OpenCode loads `CLAUDE.md` instead. |
 | The gate refuses the local model's commit | Read the error it prints, and send it back to the local model as one instruction. |
