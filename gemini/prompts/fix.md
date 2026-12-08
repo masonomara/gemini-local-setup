@@ -1,0 +1,4 @@
+<!-- Pack: the review or research doc and the files its items name; upload its screenshots from docs/screenshots/ alongside. Save the reply to a temporary file for cards.sh -->
+Turn the items in the attached doc into task cards, one card per item, or more if an item needs more than 3 files. Skip items already ticked. Screenshots for visual items are attached. If an item needs a file that isn't in the pack, list the paths and stop. For a bug where a test setup exists (see AGENTS.md, "No test setup"), the card's first step writes a failing test. Order the cards so each one leaves the whole repo passing. Use the doc's path as the plan file on each card.
+
+If an item conflicts with 01-goal.md or with another item, write no card for it; list it after the cards under the heading `## Questions`, with the conflict. Reply with the cards only, under the heading `# Cards: <doc name>`.

@@ -1,0 +1,2 @@
+<!-- Pack: the doc. Save the reply over it: pbpaste > docs/NN-<topic>-<type>.md -->
+I added notes to the attached doc, each starting with NOTE:. Address every note: update the doc, then delete the note. If you disagree with one, leave it and add your reasoning beneath it. If a note needs a file that isn't in the pack, list the paths and stop. Reply with the whole revised doc, as your instructions say.

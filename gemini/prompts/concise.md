@@ -1,0 +1,2 @@
+<!-- Pack: the doc. Save the reply over it: pbpaste > docs/NN-<topic>-<type>.md -->
+Edit the attached doc for concision. Cut words that carry nothing, and keep every fact, file path, and decision. Use the active voice, positive statements, and specific nouns and verbs. Keep the original voice: no flourishes, no breezy tone. Delete sections that repeat others. Reply with the whole revised doc, as your instructions say.
