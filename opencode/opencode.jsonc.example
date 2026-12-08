@@ -1,0 +1,37 @@
+// Copy to ~/.config/opencode/opencode.jsonc and fill in apiKey from ~/.omlx/settings.json.
+// No "instructions" key: the local model reads only ~/.config/opencode/AGENTS.md and the project's AGENTS.md.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "update": "disable",
+  "model": "omlx/qwen35-think",
+  "providers": {
+    "omlx": {
+      "name": "oMLX (local)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8000/v1",
+        "apiKey": "<from ~/.omlx/settings.json>"
+      },
+      "models": {
+        "qwen35-think": {
+          "modelID": "Qwen3.6-35B-A3B-4bit:think",
+          "limit": { "context": 131072, "output": 16384 }
+        },
+        "qwen35-fast": {
+          "modelID": "Qwen3.6-35B-A3B-4bit:fast",
+          "limit": { "context": 131072, "output": 16384 }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "exa": {
+        "type": "remote",
+        "url": "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa"
+      }
+    }
+  },
+  "websearch": false,
+  "compaction": { "auto": true }
+}
