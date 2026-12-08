@@ -9,6 +9,6 @@ id=$(basename "$card" .md); out="$HOME/Desktop/review-$id.md"
   printf '\n## Card or plan\n\n````\n'; cat "$card"; printf '\n````\n'
   printf '\n## Local model report\n\n```\n'; grep -A6 '^RESULT:' ~/do-logs/"$id".log 2>/dev/null || echo "(none)"; printf '```\n'
   printf '\n## Commits\n\n```\n'; git log --oneline "$base"..HEAD; printf '```\n'
-  printf '\n## Diff\n\n```diff\n'; git diff "$base"..HEAD; printf '```\n'
+  printf '\n## Diff\n\n````diff\n'; git diff "$base"..HEAD; printf '````\n'
 } > "$out"
 echo "$out  ($(wc -c < "$out" | tr -d ' ') bytes)"
